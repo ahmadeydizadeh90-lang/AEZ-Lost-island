@@ -1,0 +1,33 @@
+name: Build AEZ Lost Island APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lost_island_offline.zip'
+      - 'android/**'
+      - '.github/workflows/build-apk.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check game archive
+        run: test -f lost_island_offline.zip
+      - name: Prepare Android assets
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          unzip -o lost_island_offline.zip -d android/app/src/main/assets/www
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        working-directory: android
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AEZ-Lost-Island-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
